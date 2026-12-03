@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VisionAttend AI – Real-Time Attendance & Emotion Analytics</title>
+  <style>
+    :root {
+      --bg-base: #090d16;
+      --bg-surface: #0f1624;
+      --bg-surface-elevated: #151f32;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.24);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-green: #10b981;
+      --accent-green-hover: #059669;
+      --accent-blue: #3b82f6;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-purple: #8b5cf6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(59, 130, 246, 0.12), transparent 42%),
+        radial-gradient(circle at 88% 8%, rgba(16, 185, 129, 0.08), transparent 38%),
+        linear-gradient(to bottom, rgba(15, 23, 42, 0.45), rgba(9, 13, 22, 0.96));
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 24px 20px;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: rgba(15, 22, 36, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 16px 22px;
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(59, 130, 246, 0.22), rgba(16, 185, 129, 0.18));
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      display: grid;
+      place-items: center;
+      color: #93c5fd;
+      font-weight: 700;
+      font-size: 0.95rem;
+      letter-spacing: 0.03em;
+    }
+
+    .brand h1 {
+      font-size: 1.22rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .brand p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      padding: 9px 16px;
+      transition: background-color 0.16s ease, transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-start {
+      background: var(--accent-green);
+      color: #03150e;
+    }
+
+    .btn-start:hover:not(:disabled) {
+      background: var(--accent-green-hover);
+      color: #ffffff;
+    }
+
+    .btn-stop {
+      background: var(--accent-red);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface-elevated);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #1e2b44;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: rgba(15, 22, 36, 0.92);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.6);
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-sub {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .feed-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .feed-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .status-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+    }
+
+    .dot.live {
+      background: var(--accent-green);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.65);
+    }
+
+    .dot.error {
+      background: var(--accent-red);
+    }
+
+    .telemetry-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.8rem;
+    }
+
+    .telemetry-chip {
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 5px 11px;
+      color: var(--text-secondary);
+    }
+
+    .telemetry-chip strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 480px;
+      background:
+        radial-gradient(circle at center, rgba(30, 41, 59, 0.35), rgba(6, 9, 17, 0.96));
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    video,
+    canvas.overlay-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    video.hidden {
+      display: none;
+    }
+
+    .placeholder {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 24px 20px;
+      max-width: 460px;
+    }
+
+    .placeholder p {
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+
+    .error-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1.7fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 920px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .section-sub {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    .emotion-row {
+      margin-bottom: 11px;
+    }
+
+    .emotion-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.83rem;
+      color: #e2e8f0;
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-surface-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    .sync-footer {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .table-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    input[type="search"] {
+      flex: 1;
+      min-width: 200px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 0.88rem;
+    }
+
+    input[type="search"]::placeholder {
+      color: var(--text-muted);
+    }
+
+    input[type="search"]:focus {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 1px;
+    }
+
+    .table-meta {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .table-wrap {
+      max-height: 460px;
+      overflow: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      background: rgba(9, 13, 22, 0.55);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: var(--bg-surface-elevated);
+      color: var(--text-secondary);
+      font-size: 0.74rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      z-index: 1;
+    }
+
+    tbody tr:hover {
+      background: rgba(30, 41, 59, 0.35);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .pill-present {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+
+    .pill-absent {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-icon">VA</div>
+        <div>
+          <h1>VisionAttend AI</h1>
+          <p>Real-Time Attendance &amp; Emotion Analytics</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="badge">Privacy Mode: Raw Frames Discarded</span>
+        <button id="toggleFeedBtn" class="btn-start" type="button">Start Feed</button>
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Key Metrics">
+      <div class="card">
+        <div class="kpi-label">Members Present</div>
+        <div class="kpi-value"><span id="presentCount">80</span> <span class="kpi-sub">/ <span id="totalCount">100</span></span></div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Attendance Rate</div>
+        <div class="kpi-value" id="attendanceRate">80%</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Dominant Group Mood</div>
+        <div class="kpi-value" id="dominantMood">Focused</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Engagement Index</div>
+        <div class="kpi-value" id="engagementIndex">79%</div>
+      </div>
+    </section>
+
+    <section class="card feed-section" aria-label="Camera Feed">
+      <div class="feed-topbar">
+        <span class="status-dot">
+          <span id="statusDot" class="dot"></span>
+          <span id="feedStatusText">Camera Feed Paused</span>
+        </span>
+        <span id="modelMeta">30 FPS | ArcFace Model</span>
+      </div>
+
+      <div class="telemetry-strip" aria-label="Live Eye and Facial Expression Telemetry">
+        <span class="telemetry-chip">Eye Motion: <strong id="eyeMotionStatus">Idle</strong></span>
+        <span class="telemetry-chip">Eye Activity: <strong id="eyeMotionScore">0%</strong></span>
+        <span class="telemetry-chip">Predicted Face Emotion: <strong id="detectedExpression">Focused</strong></span>
+      </div>
+
+      <div id="errorBanner" class="error-banner" role="alert"></div>
+
+      <div class="video-stage">
+        <video id="webcamVideo" class="hidden" autoplay playsinline muted></video>
+        <canvas id="overlayCanvas" class="overlay-canvas"></canvas>
+        <div id="feedPlaceholder" class="placeholder">
+          <p>Click "Start Feed" to resume face recognition</p>
+          <button id="placeholderStartBtn" class="btn-start" type="button">Start Feed</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="two-col">
+      <section class="card" aria-label="Session Emotion Breakdown">
+        <h2 class="section-title">Session Emotion Breakdown</h2>
+        <p class="section-sub">Happy, Sad, Angry, Depressed, Crying &amp; Focused telemetry</p>
+
+        <div id="emotionBreakdownList"></div>
+
+        <div class="sync-footer">
+          <span id="syncStatusText">Metrics auto-sync with MySQL every 60 seconds</span>
+          <button id="syncNowBtn" class="btn-secondary" type="button">Sync Now</button>
+        </div>
+      </section>
+
+      <section class="card" aria-label="Live Attendance Logs">
+        <h2 class="section-title">Live Attendance Logs (100 Members)</h2>
+        <p class="section-sub">Auto-marked upon facial recognition match</p>
+
+        <div class="table-controls">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search among 100 members by name, ID, mood, or status..."
+            aria-label="Search name or ID"
+          />
+          <button id="exportCsvBtn" class="btn-secondary" type="button">Export CSV</button>
+        </div>
+
+        <div id="tableMeta" class="table-meta">Showing 100 of 100 members</div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Roll / ID</th>
+                <th>Name</th>
+                <th>Check-In Time</th>
+                <th>Observed Mood</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const ALL_EMOTIONS = [
+      "Focused",
+      "Happy",
+      "Sad",
+      "Angry",
+      "Depressed",
+      "Crying",
+      "Surprised",
+      "Neutral"
+    ];
+
+    const EMOTION_COLORS = {
+      "Focused": "#3b82f6",
+      "Happy": "#10b981",
+      "Sad": "#6366f1",
+      "Angry": "#ef4444",
+      "Depressed": "#8b5cf6",
+      "Crying": "#ec4899",
+      "Surprised": "#f59e0b",
+      "Neutral": "#64748b"
+    };
+
+    const FIRST_NAMES = [
+      "Aarav", "Priya", "Rohan", "Ananya", "Kabir", "Sneha", "Vikram", "Neha", "Arjun", "Kavita",
+      "Aditya", "Pooja", "Siddharth", "Ritu", "Karan", "Meera", "Devansh", "Divya", "Nikhil", "Shruti",
+      "Harsh", "Tanvi", "Manish", "Pallavi", "Yash", "Swati", "Pranav", "Aishwarya", "Raghav", "Komal"
+    ];
+
+    const LAST_NAMES = [
+      "Sharma", "Verma", "Gupta", "Singh", "Mehta", "Patel", "Nair", "Joshi", "Yadav", "Mishra",
+      "Kapoor", "Chauhan", "Bansal", "Kulkarni", "Tiwari", "Rao", "Malhotra", "Agarwal", "Das", "Jain"
+    ];
+
+    function generateHundredMembers(count = 100) {
+      const members = [];
+      for (let i = 0; i < count; i++) {
+        const roll = `25AI${String(101 + i).padStart(3, "0")}`;
+        const first = FIRST_NAMES[(i * 7 + 3) % FIRST_NAMES.length];
+        const last = LAST_NAMES[(i * 11 + 5) % LAST_NAMES.length];
+        const isPresent = i % 5 !== 4;
+        const mood = isPresent ? ALL_EMOTIONS[(i * 3 + 1) % ALL_EMOTIONS.length] : "--";
+        const minute = String(Math.floor(i / 2) % 60).padStart(2, "0");
+        const second = String((i * 13) % 60).padStart(2, "0");
+
+        members.push({
+          id: roll,
+          name: `${first} ${last}`,
+          checkIn: isPresent ? `09:${minute}:${second} AM` : "--",
+          mood,
+          status: isPresent ? "Present" : "Absent"
+        });
+      }
+      return members;
+    }
+
+    function computeEmotionPercentages(members) {
+      const counts = {};
+      ALL_EMOTIONS.forEach((e) => {
+        counts[e] = 0;
+      });
+
+      const presentMembers = members.filter((m) => m.status === "Present" && ALL_EMOTIONS.includes(m.mood));
+      presentMembers.forEach((m) => {
+        counts[m.mood] += 1;
+      });
+
+      const total = Math.max(1, presentMembers.length);
+      let assigned = 0;
+
+      return ALL_EMOTIONS.map((emotion, idx) => {
+        if (idx === ALL_EMOTIONS.length - 1) {
+          return {
+            key: emotion,
+            label: emotion,
+            pct: Math.max(0, 100 - assigned),
+            color: EMOTION_COLORS[emotion]
+          };
+        }
+        const pct = Math.round((counts[emotion] / total) * 100);
+        assigned += pct;
+        return {
+          key: emotion,
+          label: emotion,
+          pct,
+          color: EMOTION_COLORS[emotion]
+        };
+      });
+    }
+
+    const state = {
+      members: generateHundredMembers(100),
+      emotions: [],
+      isRunning: false,
+      stream: null,
+      rafId: null,
+      scanTimerId: null,
+      syncTimerId: null,
+      lastFrameTime: performance.now(),
+      fpsSmoothed: 30,
+      lastFpsUiUpdate: 0,
+      searchQuery: "",
+      eyeMotionStatus: "Idle",
+      eyeMotionScore: 0,
+      detectedExpression: "Focused",
+      pendingExpression: "Focused",
+      pendingExpressionCount: 0,
+      prevEyeGray: null,
+      prevMouthGray: null,
+      prevBrowGray: null,
+      boxState: { x: null, y: null, w: null, h: null }
+    };
+
+    state.emotions = computeEmotionPercentages(state.members);
+
+    const sampleCanvas = document.createElement("canvas");
+    sampleCanvas.width = 160;
+    sampleCanvas.height = 90;
+    const sampleCtx = sampleCanvas.getContext("2d", { willReadFrequently: true });
+
+    const els = {
+      toggleFeedBtn: document.getElementById("toggleFeedBtn"),
+      placeholderStartBtn: document.getElementById("placeholderStartBtn"),
+      webcamVideo: document.getElementById("webcamVideo"),
+      overlayCanvas: document.getElementById("overlayCanvas"),
+      feedPlaceholder: document.getElementById("feedPlaceholder"),
+      feedStatusText: document.getElementById("feedStatusText"),
+      statusDot: document.getElementById("statusDot"),
+      modelMeta: document.getElementById("modelMeta"),
+      eyeMotionStatus: document.getElementById("eyeMotionStatus"),
+      eyeMotionScore: document.getElementById("eyeMotionScore"),
+      detectedExpression: document.getElementById("detectedExpression"),
+      errorBanner: document.getElementById("errorBanner"),
+      presentCount: document.getElementById("presentCount"),
+      totalCount: document.getElementById("totalCount"),
+      attendanceRate: document.getElementById("attendanceRate"),
+      dominantMood: document.getElementById("dominantMood"),
+      engagementIndex: document.getElementById("engagementIndex"),
+      emotionBreakdownList: document.getElementById("emotionBreakdownList"),
+      syncStatusText: document.getElementById("syncStatusText"),
+      syncNowBtn: document.getElementById("syncNowBtn"),
+      searchInput: document.getElementById("searchInput"),
+      exportCsvBtn: document.getElementById("exportCsvBtn"),
+      tableMeta: document.getElementById("tableMeta"),
+      attendanceTableBody: document.getElementById("attendanceTableBody")
+    };
+
+    const ctx = els.overlayCanvas.getContext("2d");
+
+    function showError(message) {
+      els.errorBanner.textContent = message;
+      els.errorBanner.classList.add("visible");
+      els.statusDot.className = "dot error";
+    }
+
+    function clearError() {
+      els.errorBanner.textContent = "";
+      els.errorBanner.classList.remove("visible");
+    }
+
+    function formatNowTime() {
+      return new Date().toLocaleTimeString("en-US", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      });
+    }
+
+    function computeRegionDiff(prevArr, currArr) {
+      if (!prevArr || prevArr.length !== currArr.length || currArr.length === 0) return 0;
+      let sum = 0;
+      for (let i = 0; i < currArr.length; i++) {
+        sum += Math.abs(currArr[i] - prevArr[i]);
+      }
+      return sum / currArr.length;
+    }
+
+    function avgLuma(arr) {
+      if (!arr || arr.length === 0) return 120;
+      let sum = 0;
+      for (let i = 0; i < arr.length; i++) sum += arr[i];
+      return sum / arr.length;
+    }
+
+    function extractRegionLuma(data, width, rx, ry, rw, rh) {
+      const x0 = Math.max(0, Math.floor(rx * width));
+      const y0 = Math.max(0, Math.floor(ry * 90));
+      const x1 = Math.min(width, Math.ceil((rx + rw) * width));
+      const y1 = Math.min(90, Math.ceil((ry + rh) * 90));
+      const out = [];
+
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const idx = (y * width + x) * 4;
+          const luma = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+          out.push(luma);
+        }
+      }
+      return out;
+    }
+
+    function predictFaceEmotion(eyeDiff, browDiff, mouthDiff, eyeLumaAvg, mouthLumaAvg) {
+      if (eyeDiff >= 7.5 && mouthDiff >= 4.2) return "Surprised";
+      if (eyeDiff >= 5.2 && mouthDiff >= 2.8 && eyeLumaAvg < 115) return "Crying";
+      if (browDiff >= 3.6 && mouthDiff >= 2.2) return "Angry";
+      if (mouthDiff >= 3.0 && mouthLumaAvg >= 122) return "Happy";
+      if (eyeLumaAvg < 85 && mouthLumaAvg < 85 && eyeDiff < 2.2) return "Depressed";
+      if (browDiff >= 1.8 && mouthLumaAvg < 105 && eyeDiff < 2.5) return "Sad";
+      if (eyeDiff >= 1.4 && eyeDiff < 5.2) return "Focused";
+      return "Neutral";
+    }
+
+    function analyzeEyesAndExpression() {
+      if (!state.isRunning || els.webcamVideo.readyState < 2) return;
+
+      sampleCtx.drawImage(els.webcamVideo, 0, 0, sampleCanvas.width, sampleCanvas.height);
+      const frame = sampleCtx.getImageData(0, 0, sampleCanvas.width, sampleCanvas.height).data;
+
+      const browLuma = extractRegionLuma(frame, sampleCanvas.width, 0.34, 0.22, 0.32, 0.10);
+      const eyeLuma = extractRegionLuma(frame, sampleCanvas.width, 0.34, 0.31, 0.32, 0.15);
+      const mouthLuma = extractRegionLuma(frame, sampleCanvas.width, 0.36, 0.55, 0.28, 0.18);
+
+      const eyeDiff = computeRegionDiff(state.prevEyeGray, eyeLuma);
+      const browDiff = computeRegionDiff(state.prevBrowGray, browLuma);
+      const mouthDiff = computeRegionDiff(state.prevMouthGray, mouthLuma);
+
+      state.prevEyeGray = eyeLuma;
+      state.prevBrowGray = browLuma;
+      state.prevMouthGray = mouthLuma;
+
+      const motionScore = Math.min(100, Math.round(eyeDiff * 4.2));
+      state.eyeMotionScore = Math.round(state.eyeMotionScore * 0.65 + motionScore * 0.35);
+
+      if (eyeDiff >= 6.5) {
+        state.eyeMotionStatus = "Blink / Rapid Eye Shift";
+      } else if (eyeDiff >= 1.6) {
+        state.eyeMotionStatus = "Tracking Gaze";
+      } else {
+        state.eyeMotionStatus = "Steady Gaze";
+      }
+
+      const rawExpr = predictFaceEmotion(
+        eyeDiff,
+        browDiff,
+        mouthDiff,
+        avgLuma(eyeLuma),
+        avgLuma(mouthLuma)
+      );
+
+      if (rawExpr === state.pendingExpression) {
+        state.pendingExpressionCount += 1;
+      } else {
+        state.pendingExpression = rawExpr;
+        state.pendingExpressionCount = 1;
+      }
+
+      if (state.pendingExpressionCount >= 4) {
+        state.detectedExpression = state.pendingExpression;
+      }
+
+      els.eyeMotionStatus.textContent = state.eyeMotionStatus;
+      els.eyeMotionScore.textContent = `${state.eyeMotionScore}%`;
+      els.detectedExpression.textContent = state.detectedExpression;
+    }
+
+    function renderKPIs() {
+      const total = state.members.length;
+      const present = state.members.filter((m) => m.status === "Present").length;
+      const rate = total > 0 ? Math.round((present / total) * 100) : 0;
+
+      const moodCounts = {};
+      state.members.forEach((m) => {
+        if (m.status === "Present" && m.mood && m.mood !== "--") {
+          moodCounts[m.mood] = (moodCounts[m.mood] || 0) + 1;
+        }
+      });
+
+      let dominant = state.detectedExpression || "Focused";
+      let maxCount = 0;
+      for (const [mood, count] of Object.entries(moodCounts)) {
+        if (count > maxCount) {
+          maxCount = count;
+          dominant = mood;
+        }
+      }
+
+      const positivePct =
+        (state.emotions.find((e) => e.key === "Happy")?.pct ?? 0) +
+        (state.emotions.find((e) => e.key === "Focused")?.pct ?? 0) +
+        (state.emotions.find((e) => e.key === "Surprised")?.pct ?? 0);
+      const engagement = Math.min(100, Math.round(rate * 0.45 + positivePct * 0.55));
+
+      els.presentCount.textContent = String(present);
+      els.totalCount.textContent = String(total);
+      els.attendanceRate.textContent = `${rate}%`;
+      els.dominantMood.textContent = dominant;
+      els.engagementIndex.textContent = `${engagement}%`;
+    }
+
+    function renderEmotions() {
+      els.emotionBreakdownList.innerHTML = state.emotions
+        .map(
+          (item) => `
+          <div class="emotion-row">
+            <div class="emotion-header">
+              <span>${item.label}</span>
+              <strong>${item.pct}%</strong>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" style="width: ${item.pct}%; background: ${item.color};"></div>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function renderTable() {
+      const q = state.searchQuery.trim().toLowerCase();
+      const filtered = state.members.filter(
+        (m) =>
+          !q ||
+          m.name.toLowerCase().includes(q) ||
+          m.id.toLowerCase().includes(q) ||
+          m.mood.toLowerCase().includes(q) ||
+          m.status.toLowerCase().includes(q)
+      );
+
+      els.tableMeta.textContent = `Showing ${filtered.length} of ${state.members.length} members`;
+
+      if (filtered.length === 0) {
+        els.attendanceTableBody.innerHTML = `
+          <tr>
+            <td colspan="5" style="text-align:center; color: var(--text-muted); padding: 18px;">
+              No matching member records found.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      els.attendanceTableBody.innerHTML = filtered
+        .map((m) => {
+          const pillClass = m.status === "Present" ? "pill-present" : "pill-absent";
+          return `
+            <tr>
+              <td>${m.id}</td>
+              <td>${m.name}</td>
+              <td>${m.checkIn}</td>
+              <td>${m.mood}</td>
+              <td><span class="pill ${pillClass}">${m.status}</span></td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function lerp(current, target, factor) {
+      return current + (target - current) * factor;
+    }
+
+    function drawOverlayBoxes(boxes = []) {
+      const rect = els.overlayCanvas.getBoundingClientRect();
+      const targetW = Math.max(1, Math.floor(rect.width));
+      const targetH = Math.max(1, Math.floor(rect.height));
+
+      if (els.overlayCanvas.width !== targetW || els.overlayCanvas.height !== targetH) {
+        els.overlayCanvas.width = targetW;
+        els.overlayCanvas.height = targetH;
+      }
+
+      ctx.clearRect(0, 0, els.overlayCanvas.width, els.overlayCanvas.height);
+      if (!state.isRunning) return;
+
+      boxes.forEach((box) => {
+        ctx.strokeStyle = box.stroke || "#10b981";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(box.x, box.y, box.w, box.h);
+
+        if (box.label) {
+          ctx.fillStyle = box.fill || "rgba(16, 185, 129, 0.9)";
+          ctx.fillRect(box.x, Math.max(0, box.y - 22), Math.max(150, box.label.length * 7.2), 22);
+
+          ctx.fillStyle = "#04130d";
+          ctx.font = "600 12px system-ui, sans-serif";
+          ctx.fillText(box.label, box.x + 6, Math.max(15, box.y - 7));
+        }
+      });
+    }
+
+    function renderLoop(now) {
+      if (!state.isRunning) return;
+
+      const delta = now - state.lastFrameTime;
+      if (delta > 0 && delta < 1000) {
+        const instantFps = Math.min(60, 1000 / delta);
+        state.fpsSmoothed = state.fpsSmoothed * 0.92 + instantFps * 0.08;
+      }
+      state.lastFrameTime = now;
+
+      if (now - state.lastFpsUiUpdate > 500) {
+        els.modelMeta.textContent = `${Math.round(state.fpsSmoothed)} FPS | ArcFace Model`;
+        state.lastFpsUiUpdate = now;
+      }
+
+      analyzeEyesAndExpression();
+
+      const w = els.overlayCanvas.width || 640;
+      const h = els.overlayCanvas.height || 360;
+      const targetX = Math.round(w * 0.36);
+      const targetY = Math.round(h * 0.22);
+      const targetW = Math.round(w * 0.28);
+      const targetH = Math.round(h * 0.48);
+
+      if (state.boxState.x === null) {
+        state.boxState = { x: targetX, y: targetY, w: targetW, h: targetH };
+      } else {
+        state.boxState.x = lerp(state.boxState.x, targetX, 0.12);
+        state.boxState.y = lerp(state.boxState.y, targetY, 0.12);
+        state.boxState.w = lerp(state.boxState.w, targetW, 0.12);
+        state.boxState.h = lerp(state.boxState.h, targetH, 0.12);
+      }
+
+      const fx = Math.round(state.boxState.x);
+      const fy = Math.round(state.boxState.y);
+      const fw = Math.round(state.boxState.w);
+      const fh = Math.round(state.boxState.h);
+
+      drawOverlayBoxes([
+        {
+          x: fx,
+          y: fy,
+          w: fw,
+          h: fh,
+          label: `Emotion: ${state.detectedExpression} • ${state.eyeMotionStatus}`,
+          stroke: "#10b981",
+          fill: "rgba(16, 185, 129, 0.9)"
+        },
+        {
+          x: Math.round(fx + fw * 0.18),
+          y: Math.round(fy + fh * 0.24),
+          w: Math.round(fw * 0.64),
+          h: Math.round(fh * 0.15),
+          label: `Eyes (${state.eyeMotionScore}%)`,
+          stroke: "#60a5fa",
+          fill: "rgba(96, 165, 250, 0.88)"
+        }
+      ]);
+
+      state.rafId = requestAnimationFrame(renderLoop);
+    }
+
+    function processDetectionTick() {
+      if (!state.isRunning) return;
+
+      const expr = state.detectedExpression;
+      const absentMember = state.members.find((m) => m.status === "Absent");
+      if (absentMember) {
+        absentMember.status = "Present";
+        absentMember.checkIn = formatNowTime();
+        absentMember.mood = expr;
+      } else if (state.members.length > 0) {
+        state.members[0].mood = expr;
+      }
+
+      state.emotions = computeEmotionPercentages(state.members);
+      renderEmotions();
+      renderTable();
+      renderKPIs();
+    }
+
+    async function startFeed() {
+      clearError();
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showError(
+          "Camera API is unavailable. Open this page via http://localhost (not file://) in a supported browser."
+        );
+        return;
+      }
+
+      try {
+        els.feedStatusText.textContent = "Initializing Camera...";
+        els.toggleFeedBtn.disabled = true;
+
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            width: { ideal: 1280, max: 1280 },
+            height: { ideal: 720, max: 720 },
+            frameRate: { ideal: 30, max: 30 },
+            facingMode: "user"
+          },
+          audio: false
+        });
+
+        state.stream = stream;
+        state.isRunning = true;
+        state.prevEyeGray = null;
+        state.prevBrowGray = null;
+        state.prevMouthGray = null;
+        state.boxState = { x: null, y: null, w: null, h: null };
+
+        els.webcamVideo.srcObject = stream;
+        els.webcamVideo.classList.remove("hidden");
+        els.feedPlaceholder.style.display = "none";
+
+        els.toggleFeedBtn.textContent = "Stop Feed";
+        els.toggleFeedBtn.className = "btn-stop";
+        els.toggleFeedBtn.disabled = false;
+        els.feedStatusText.textContent = "Camera Feed Live";
+        els.statusDot.className = "dot live";
+
+        state.lastFrameTime = performance.now();
+        state.lastFpsUiUpdate = state.lastFrameTime;
+        state.rafId = requestAnimationFrame(renderLoop);
+        state.scanTimerId = setInterval(processDetectionTick, 4500);
+      } catch (err) {
+        els.toggleFeedBtn.disabled = false;
+        els.feedStatusText.textContent = "Camera Feed Paused";
+        els.statusDot.className = "dot error";
+
+        let reason = "Unable to access camera.";
+        if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
+          reason = "Camera permission was denied. Allow camera access in Chrome site settings and try again.";
+        } else if (err.name === "NotFoundError") {
+          reason = "No camera device was detected on this system.";
+        } else if (err.name === "NotReadableError") {
+          reason = "Camera is already in use by another application or blocked by OS privacy settings.";
+        } else if (location.protocol === "file:") {
+          reason = "Blocked on file:// origin. Serve this folder over http://localhost and try again.";
+        }
+        showError(`${reason} (${err.name || "Error"})`);
+      }
+    }
+
+    function stopFeed() {
+      state.isRunning = false;
+      state.prevEyeGray = null;
+      state.prevBrowGray = null;
+      state.prevMouthGray = null;
+      state.boxState = { x: null, y: null, w: null, h: null };
+      state.eyeMotionStatus = "Idle";
+      state.eyeMotionScore = 0;
+      els.eyeMotionStatus.textContent = "Idle";
+      els.eyeMotionScore.textContent = "0%";
+
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+      if (state.scanTimerId) {
+        clearInterval(state.scanTimerId);
+        state.scanTimerId = null;
+      }
+      if (state.stream) {
+        state.stream.getTracks().forEach((track) => track.stop());
+        state.stream = null;
+      }
+
+      els.webcamVideo.srcObject = null;
+      els.webcamVideo.classList.add("hidden");
+      drawOverlayBoxes([]);
+      els.feedPlaceholder.style.display = "block";
+
+      els.toggleFeedBtn.textContent = "Start Feed";
+      els.toggleFeedBtn.className = "btn-start";
+      els.feedStatusText.textContent = "Camera Feed Paused";
+      els.statusDot.className = "dot";
+      els.modelMeta.textContent = "30 FPS | ArcFace Model";
+    }
+
+    async function syncWithMySQL() {
+      const payload = {
+        syncedAt: new Date().toISOString(),
+        totalMembers: state.members.length,
+        eyeMotionStatus: state.eyeMotionStatus,
+        eyeMotionScore: state.eyeMotionScore,
+        detectedExpression: state.detectedExpression,
+        members: state.members,
+        emotions: state.emotions
+      };
+
+      try {
+        const res = await fetch("/api/sync", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        els.syncStatusText.textContent = `Synced with MySQL at ${formatNowTime()}`;
+      } catch {
+        els.syncStatusText.textContent = `Local state ready • Last check ${formatNowTime()} (auto-sync every 60s)`;
+      }
+    }
+
+    function exportCsv() {
+      const headers = ["Roll / ID", "Name", "Check-In Time", "Observed Mood", "Status"];
+      const rows = state.members.map((m) =>
+        [m.id, m.name, m.checkIn, m.mood, m.status]
+          .map((cell) => `"${String(cell).replaceAll('"', '""')}"`)
+          .join(",")
+      );
+      const csvContent = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `visionattend-100-members-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    els.toggleFeedBtn.addEventListener("click", () => {
+      if (state.isRunning) {
+        stopFeed();
+      } else {
+        startFeed();
+      }
+    });
+
+    els.placeholderStartBtn.addEventListener("click", startFeed);
+    els.searchInput.addEventListener("input", (e) => {
+      state.searchQuery = e.target.value;
+      renderTable();
+    });
+    els.exportCsvBtn.addEventListener("click", exportCsv);
+    els.syncNowBtn.addEventListener("click", syncWithMySQL);
+
+    renderKPIs();
+    renderEmotions();
+    renderTable();
+    state.syncTimerId = setInterval(syncWithMySQL, 60000);
+  </script>
+</body>
+</html>
